@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookMyShowcase | Event Tickets</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 14px;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+      color: #251b40;
+      background: linear-gradient(135deg, #eeeaff, #ffeaf2);
+    }
+
+    main {
+      max-width: 860px;
+      margin: auto;
+      padding: clamp(16px, 4vw, 32px);
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(45, 25, 90, 0.12);
+    }
+
+    main.compact {
+      max-width: 460px;
+    }
+
+    header {
+      margin-bottom: 18px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    header span,
+    .total output,
+    .total strong {
+      color: #6026bd;
+    }
+
+    button,
+    input,
+    select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      background: #6026bd;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45178e;
+    }
+
+    :focus-visible {
+      outline: 3px solid #8752db;
+      outline-offset: 3px;
+    }
+
+    /* Display the full poster without cropping it. */
+    #poster {
+      display: block;
+      padding: 0;
+      background: transparent;
+    }
+
+    #poster img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+    }
+
+    .note {
+      text-align: center;
+      color: #625970;
+      font-size: 14px;
+    }
+
+    form {
+      max-width: 440px;
+      margin: 28px auto 0;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 26px;
+      line-height: 1.25;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 6px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      border: 1px solid #aaa1bb;
+      background: white;
+      color: inherit;
+    }
+
+    .total,
+    dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 10px 0;
+    }
+
+    .total {
+      margin: 20px 0 14px;
+      padding-top: 16px;
+      border-top: 2px dashed #ddd5ed;
+      font-weight: bold;
+    }
+
+    .total output,
+    .total strong {
+      font-size: 24px;
+      overflow-wrap: anywhere;
+    }
+
+    #confirmation h1 {
+      color: #157347;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="app">
+    <header>BookMy<span>Showcase</span></header>
+
+    <noscript>Please enable JavaScript to use the booking form.</noscript>
+
+    <!-- Booking screen -->
+    <section id="booking">
+
+      <!-- Clicking anywhere on the poster opens the name field. -->
+      <button id="poster" type="button">
+        <img
+          src="C:\Users\USER\Pictures\EVENT.png"
+          width="1336"
+          height="9024"
+          alt="Book now. Music Concert ₹500, Comedy Show ₹350, Dance Show ₹300, Theatre Play ₹250 per ticket."
+        >
+      </button>
+
+      <p class="note">
+        Demo only. No seats are reserved or payments taken.
+      </p>
+
+      <form id="bookingForm">
+        <h1>Book your tickets</h1>
+
+        <label for="fullName">Full name</label>
+        <input
+          id="fullName"
+          type="text"
+          placeholder="Enter your name"
+          autocomplete="name"
+          maxlength="80"
+          required
+        >
+
+        <label for="eventType">Event type</label>
+        <select id="eventType" required>
+          <option value="">Select an event</option>
+        </select>
+
+        <label for="tickets">Number of tickets</label>
+        <input
+          id="tickets"
+          type="number"
+          min="1"
+          step="1"
+          value="1"
+          required
+        >
+
+        <div class="total">
+          <span>Total cost</span>
+          <output id="total" for="eventType tickets" aria-live="polite">
+            ₹0
+          </output>
+        </div>
+
+        <button type="submit">Confirm booking</button>
+      </form>
+    </section>
+
+    <!-- Confirmation screen -->
+    <section id="confirmation" hidden>
+      <h1 id="confirmationTitle" tabindex="-1">Booking confirmed!</h1>
+
+      <dl>
+        <div>
+          <dt>Name</dt>
+          <dd id="summaryName"></dd>
+        </div>
+
+        <div>
+          <dt>Event</dt>
+          <dd id="summaryEvent"></dd>
+        </div>
+
+        <div>
+          <dt>Price per ticket</dt>
+          <dd id="summaryPrice"></dd>
+        </div>
+
+        <div>
+          <dt>Tickets</dt>
+          <dd id="summaryTickets"></dd>
+        </div>
+      </dl>
+
+      <div class="total">
+        <span>Total cost</span>
+        <strong id="summaryTotal"></strong>
+      </div>
+
+      <button id="bookAgain" type="button">Book another event</button>
+
+      <p class="note">
+        Demo only. No seats are reserved or payments taken.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // Prices match the events shown on EVENT.webp.
+    const prices = {
+      "Music Concert": 500,
+      "Comedy Show": 350,
+      "Dance Show": 300,
+      "Theatre Play": 250
+    };
+
+    function get(id) {
+      return document.getElementById(id);
+    }
+
+    function rupees(amount) {
+      return "₹" + amount.toLocaleString("en-IN");
+    }
+
+    const form = get("bookingForm");
+    const nameInput = get("fullName");
+    const eventSelect = get("eventType");
+    const ticketInput = get("tickets");
+
+    // Build the event dropdown.
+    for (const [eventName, price] of Object.entries(prices)) {
+      const label = `${eventName} — ${rupees(price)} per ticket`;
+      eventSelect.add(new Option(label, eventName));
+    }
+
+    // Make the poster's Book Now button take the user to the form.
+    get("poster").addEventListener("click", function () {
+      nameInput.focus({ preventScroll: true });
+      form.scrollIntoView({ block: "start" });
+    });
+
+    // Calculate the total as the user changes the event or ticket count.
+    function updateTotal() {
+      const price = prices[eventSelect.value] || 0;
+      const quantity = ticketInput.valueAsNumber;
+      const total = price * quantity;
+
+      ticketInput.setCustomValidity("");
+
+      if (ticketInput.validity.valid && !Number.isSafeInteger(total)) {
+        ticketInput.setCustomValidity("Enter a smaller number of tickets.");
+      }
+
+      get("total").textContent = ticketInput.validity.valid
+        ? rupees(total)
+        : "—";
+    }
+
+    eventSelect.addEventListener("change", updateTotal);
+    ticketInput.addEventListener("input", updateTotal);
+
+    nameInput.addEventListener("input", function () {
+      nameInput.setCustomValidity("");
+    });
+
+    // Validate the form and navigate to #confirmation.
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const fullName = nameInput.value.trim();
+
+      if (!fullName) {
+        nameInput.setCustomValidity("Please enter your name.");
+      }
+
+      updateTotal();
+      if (!form.reportValidity()) return;
+
+      const booking = {
+        name: fullName,
+        event: eventSelect.value,
+        price: prices[eventSelect.value],
+        tickets: ticketInput.valueAsNumber
+      };
+
+      // Keep the booking details out of the address bar.
+      history.pushState({ booking }, "", "#confirmation");
+      showScreen();
+    });
+
+    // Switch between the two screens in this HTML file.
+    function showScreen() {
+      const booking = history.state?.booking;
+      const confirmed =
+        location.hash === "#confirmation" && Boolean(booking);
+
+      get("booking").hidden = confirmed;
+      get("confirmation").hidden = !confirmed;
+      get("app").classList.toggle("compact", confirmed);
+
+      if (confirmed) {
+        get("summaryName").textContent = booking.name;
+        get("summaryEvent").textContent = booking.event;
+        get("summaryPrice").textContent = rupees(booking.price);
+        get("summaryTickets").textContent = booking.tickets;
+        get("summaryTotal").textContent =
+          rupees(booking.price * booking.tickets);
+
+        get("confirmationTitle").focus();
+        window.scrollTo(0, 0);
+      } else {
+        // A direct confirmation link has no booking to display.
+        if (location.hash === "#confirmation") {
+          history.replaceState(null, "", "#booking");
+        }
+
+        updateTotal();
+      }
+    }
+
+    // Start a new booking with a blank form.
+    get("bookAgain").addEventListener("click", function () {
+      form.reset();
+      nameInput.setCustomValidity("");
+
+      history.pushState(null, "", "#booking");
+      showScreen();
+
+      get("poster").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+
+    // Support the browser's Back and Forward buttons.
+    window.addEventListener("popstate", showScreen);
+    window.addEventListener("pageshow", showScreen);
+    showScreen();
+  </script>
+</body>
+</html>
